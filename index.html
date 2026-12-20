@@ -91,13 +91,14 @@ select.c{appearance:none}
   <symbol id="i-food" viewBox="0 0 32 32"><path class="ic" d="M9 3h2v8a3 3 0 0 0 2-2.8V3h2v5.2A5 5 0 0 1 12 13v16H9.5V13A5 5 0 0 1 6 8.2V3h2v5.2A3 3 0 0 0 9 11zM21 3c3 0 5 3.5 5 8 0 3-1.4 5.2-3.5 5.8V29H20V3.2c.3-.1.6-.2 1-.2z"/></symbol>
   <symbol id="i-spa" viewBox="0 0 32 32"><path class="ic" d="M16 3c2.5 4 6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 3.5-7 6-11zM5 20c4 0 7 2 11 2s7-2 11-2v3c-4 0-7 2-11 2s-7-2-11-2zm0 5c4 0 7 2 11 2s7-2 11-2v3c-4 0-7 2-11 2s-7-2-11-2z"/></symbol>
   <symbol id="i-beauty" viewBox="0 0 32 32"><path class="ic" d="M12 2h8v6h-8zM10 10h12v19a1 1 0 0 1-1 1H11a1 1 0 0 1-1-1zm3 4v11h6V14z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 32 32"><path class="ic" d="M16 2l12 6v16l-12 6-12-6V8zm0 3.2L8.6 8.8 16 12.5l7.4-3.7zM6.5 11v11.4l8.3 4.2V15.2zm19 0l-8.3 4.2v11.4l8.3-4.2z"/></symbol>
   <symbol id="i-new" viewBox="0 0 32 32"><path class="ic" d="M16 2l3.6 8.4L28 11l-6.4 5.6L23.6 26 16 21.3 8.4 26l2-9.4L4 11l8.4-.6z"/></symbol>
 </svg>
 <script>
 {
-const REG=['전체','동탄','광교','수지','판교','강남역·신논현'], KIND=['전체','맛집','마사지·에스테틱','뷰티','새로운 체험'], SITES=['디너의여왕','리뷰노트','레뷰'];
+const REG=['전체','동탄','광교','수지','판교','강남역·신논현','택배 배송'], KIND=['전체','맛집','마사지·에스테틱','뷰티','새로운 체험','생필품'], SITES=['디너의여왕','리뷰노트','레뷰'];
 const DAYS='월화수목금토일';
-const ICON={'맛집':'i-food','마사지·에스테틱':'i-spa','뷰티':'i-beauty','새로운 체험':'i-new'};
+const ICON={'맛집':'i-food','마사지·에스테틱':'i-spa','뷰티':'i-beauty','새로운 체험':'i-new','생필품':'i-box'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('chd_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('chd_'+k,JSON.stringify(v))}catch(e){}}};
 const st=Object.assign({reg:'전체',kind:'전체',site:'전체',sort:'end',wk:'fss',unk:true,noface:false,tab:'all'},LS.get('st',{}));
@@ -139,6 +140,7 @@ function renderFilters(){
     '';
 }
 function wkDots(i){
+  if(i.reg==='택배 배송')return '<span class="p ok">집으로 받는 배송형</span>';
   if(!i.days)return `<span class="p no">${isSeoul(i)?'체험 요일 확인 필요':'요일 상세에서 확인'}</span>`;
   return `<span class="wk" aria-label="체험 가능 요일 ${esc(i.days)}">${[...DAYS].map(d=>`<i class="${i.days.includes(d)?'on':''} ${'금토일'.includes(d)?'we':''}">${d}</i>`).join('')}</span>`+(isSeoul(i)?(wkOK(i)?`<span class="p ok">${'금토일'.split('').filter(d=>i.days.includes(d)).join('·')} 가능</span>`:`<span class="p no">평일만</span>`):'');
 }
