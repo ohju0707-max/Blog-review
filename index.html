@@ -198,9 +198,9 @@ fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   for(const sname of [...SITES,'리픽']){const g=ITEMS.filter(i=>sname==='리픽'?i.via==='리픽':i.s===sname).sort((a,b)=>(parseInt(a.id.replace(/\D/g,''))||0)-(parseInt(b.id.replace(/\D/g,''))||0));g.forEach((i,k)=>RANK[i.id]=g.length>1?k/(g.length-1):1)}
   firstSeen=seen.size>0;
   document.getElementById('upd').textContent=`${d.updated} 기준 · 블로그 체험단만 · 맛집은 4만원 이상`;
-  const by=s=>ITEMS.filter(i=>i.s===s).length;
+  const by=s=>ITEMS.filter(i=>i.s===s&&i.via!=='리픽').length;
   const rp=ITEMS.filter(i=>i.via==='리픽'),rpN=new Set(rp.map(i=>i.s)).size;
-  document.getElementById('stats').innerHTML=SITES.map(s=>`<div class="stat"><b>${by(s)}</b>${s}</div>`).join('')+(rp.length?`<div class="stat"><b>${rp.length}</b>리픽 모음 · ${rpN}곳</div>`:'');
+  document.getElementById('stats').innerHTML=SITES.map(s=>`<div class="stat"><b>${by(s)}</b>${s}</div>`).join('')+(rp.length?`<div class="stat"><b>${rp.length}</b>리픽 모음 · ${rpN}곳</div>`:'')+(ITEMS.some(i=>i.reg==='택배 배송')?`<div class="stat"><b>${ITEMS.filter(i=>i.reg==='택배 배송').length}</b>택배 배송 생필품</div>`:'');
   const w=[];const ns=SITES.filter(x=>d.sites[x]&&d.sites[x]!=='ok');if(ns.length)w.push(`${ns.join('·')} 쪽 캠페인은 아직 체험 요일·주소를 다 못 읽었어요. '요일 확인 필요'가 붙은 곳은 신청 전에 상세에서 꼭 확인해 주세요.`);
   if(w.length){const el=document.getElementById('warn');el.hidden=false;el.textContent=w.join(' ')}
   render();
