@@ -44,6 +44,9 @@ select.c{appearance:none}
 .meta{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);flex-wrap:wrap}
 .site{font-weight:700;color:var(--ink);background:var(--chip);border-radius:6px;padding:1px 6px}
 .new{background:var(--acc2);color:var(--acc);border-radius:6px;padding:1px 6px;font-weight:700}
+.cl{color:#fff;background:#0b7a3b;border-radius:6px;padding:1px 6px;font-weight:700}
+.seg{flex:none;display:inline-flex;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px}
+.seg .c{border:0;height:30px;padding:0 11px;background:transparent}.seg .c[aria-pressed=true]{background:var(--acc)}
 .tt{margin:4px 0 2px;font-size:16px;font-weight:800;line-height:1.3;word-break:keep-all}
 .of{margin:0;font-size:13.5px;color:var(--mut);word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;align-items:center}
@@ -101,7 +104,7 @@ const DAYS='월화수목금토일';
 const ICON={'맛집':'i-food','마사지·에스테틱':'i-spa','뷰티':'i-beauty','새로운 체험':'i-new','생필품':'i-box'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('chd_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('chd_'+k,JSON.stringify(v))}catch(e){}}};
-const st=Object.assign({reg:'전체',kind:'전체',site:'전체',sort:'end',wk:'fss',unk:true,noface:false,tab:'all'},LS.get('st',{}));
+const st=Object.assign({ch:'전체',reg:'전체',kind:'전체',site:'전체',sort:'end',wk:'fss',unk:true,noface:false,tab:'all'},LS.get('st',{}));
 let fav=new Set(LS.get('fav',[])),hid=new Set(LS.get('hid',[])),app=new Set(LS.get('app',[])),seen=new Set(LS.get('seen',[])),asking=null,ITEMS=[],firstSeen=false,RANK={},UPD='';
 const BEAUTY=new Set(['마사지·에스테틱','뷰티']);
 const FACE={req:['hot','얼굴 노출 필수'],opt:['ok','얼굴 노출 선택'],no:['ok','얼굴 노출 조건 없음']};
@@ -118,6 +121,8 @@ function visible(i){
   if(st.tab==='app')return app.has(i.id);
   if(st.tab==='hid')return hid.has(i.id);
   if(hid.has(i.id))return false;
+  if(st.ch==='블로그'&&i.c==='clip')return false;
+  if(st.ch==='클립'&&!i.c)return false;
   if(st.reg!=='전체'&&i.reg!==st.reg)return false;
   if(st.kind!=='전체'&&i.k!==st.kind)return false;
   if(st.site!=='전체'&&(st.site==='리픽'?i.via!=='리픽':i.s!==st.site))return false;
@@ -128,10 +133,12 @@ function visible(i){
 }
 function chip(group,val,label,on){return `<button class="c" data-g="${group}" data-v="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`}
 function renderFilters(){
-  const cnt=(f)=>ITEMS.filter(i=>!hid.has(i.id)&&f(i)).length;
+  const chOK=i=>st.ch==='블로그'?i.c!=='clip':st.ch==='클립'?!!i.c:true;
+  const cnt=(f)=>ITEMS.filter(i=>!hid.has(i.id)&&chOK(i)&&f(i)).length;
   document.getElementById('fReg').innerHTML=REG.map(r=>chip('reg',r,r==='전체'?'전체 지역':`${r} ${cnt(i=>i.reg===r)}`,st.reg===r)).join('');
   document.getElementById('fKind').innerHTML=KIND.map(k=>chip('kind',k,k==='전체'?'전체 분야':k,st.kind===k)).join('');
   document.getElementById('fOpt').innerHTML=
+    `<span class="seg" role="group" aria-label="콘텐츠 종류">${['전체','블로그','클립'].map(v=>chip('ch',v,v,st.ch===v)).join('')}</span>`+
     `<select class="c" id="sort" aria-label="정렬">${[['new','정렬: 최신 등록순'],['end','정렬: 마감 임박순'],['comp','정렬: 경쟁 낮은순'],['won','정렬: 금액 높은순']].map(([v,l])=>`<option ${st.sort===v?'selected':''} value="${v}">${l}</option>`).join('')}</select>`+
     `<select class="c" id="wk" aria-label="서울 체험 요일">${[['fss','서울: 금·토·일 중 되는 곳'],['ss','서울: 토·일 되는 곳만'],['any','서울: 요일 상관없음']].map(([v,l])=>`<option ${st.wk===v?'selected':''} value="${v}">${l}</option>`).join('')}</select>`+
     `<button class="c tg" data-t="unk" aria-pressed="${st.unk}">요일 미확인도 보기</button>`+
@@ -154,7 +161,7 @@ function card(i){
   return `<article class="tk" data-id="${esc(i.id)}">
   <div class="ph"><svg aria-hidden="true"><use href="#${ICON[i.k]}"/></svg>${ph}${i.won?`<span class="w">${esc(money(i.won))}</span>`:''}</div>
   <div class="bd">
-   <div class="meta"><span class="site">${esc(i.s)}</span><span>${esc(i.reg)}</span><span>${esc(i.k)}</span>${isNew?'<span class="new">NEW</span>':''}${i.pt?`<span>+${esc(i.pt.toLocaleString())}P</span>`:''}</div>
+   <div class="meta"><span class="site">${esc(i.s)}</span>${i.c?`<span class="cl">${i.c==='both'?'블로그+클립':'클립'}</span>`:''}<span>${esc(i.reg)}</span><span>${esc(i.k)}</span>${isNew?'<span class="new">NEW</span>':''}${i.pt?`<span>+${esc(i.pt.toLocaleString())}P</span>`:''}</div>
    <h2 class="tt">${esc(i.t)}</h2>
    <p class="of">${esc(i.o)}</p>
    <div class="pills">${dd}${comp}${wonP}${faceP}</div>
@@ -197,10 +204,10 @@ fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   ITEMS=d.items;UPD=d.updated||'';
   for(const sname of [...SITES,'리픽']){const g=ITEMS.filter(i=>sname==='리픽'?i.via==='리픽':i.s===sname).sort((a,b)=>(parseInt(a.id.replace(/\D/g,''))||0)-(parseInt(b.id.replace(/\D/g,''))||0));g.forEach((i,k)=>RANK[i.id]=g.length>1?k/(g.length-1):1)}
   firstSeen=seen.size>0;
-  document.getElementById('upd').textContent=`${d.updated} 기준 · 블로그 체험단만 · 맛집은 4만원 이상`;
+  document.getElementById('upd').textContent=`${d.updated} 기준 · 블로그·네이버 클립 · 맛집은 4만원 이상`;
   const by=s=>ITEMS.filter(i=>i.s===s&&i.via!=='리픽').length;
   const rp=ITEMS.filter(i=>i.via==='리픽'),rpN=new Set(rp.map(i=>i.s)).size;
-  document.getElementById('stats').innerHTML=SITES.map(s=>`<div class="stat"><b>${by(s)}</b>${s}</div>`).join('')+(rp.length?`<div class="stat"><b>${rp.length}</b>리픽 모음 · ${rpN}곳</div>`:'')+(ITEMS.some(i=>i.reg==='택배 배송')?`<div class="stat"><b>${ITEMS.filter(i=>i.reg==='택배 배송').length}</b>택배 배송 생필품</div>`:'');
+  document.getElementById('stats').innerHTML=SITES.map(s=>`<div class="stat"><b>${by(s)}</b>${s}</div>`).join('')+(rp.length?`<div class="stat"><b>${rp.length}</b>리픽 모음 · ${rpN}곳</div>`:'')+(ITEMS.some(i=>i.reg==='택배 배송')?`<div class="stat"><b>${ITEMS.filter(i=>i.reg==='택배 배송').length}</b>택배 배송 생필품</div>`:'')+(ITEMS.some(i=>i.c)?`<div class="stat"><b>${ITEMS.filter(i=>i.c).length}</b>네이버 클립</div>`:'');
   const w=[];const ns=SITES.filter(x=>d.sites[x]&&d.sites[x]!=='ok');if(ns.length)w.push(`${ns.join('·')} 쪽 캠페인은 아직 체험 요일·주소를 다 못 읽었어요. '요일 확인 필요'가 붙은 곳은 신청 전에 상세에서 꼭 확인해 주세요.`);
   if(w.length){const el=document.getElementById('warn');el.hidden=false;el.textContent=w.join(' ')}
   render();
