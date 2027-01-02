@@ -45,6 +45,8 @@ select.c{appearance:none}
 .site{font-weight:700;color:var(--ink);background:var(--chip);border-radius:6px;padding:1px 6px}
 .new{background:var(--acc2);color:var(--acc);border-radius:6px;padding:1px 6px;font-weight:700}
 .cl{color:#fff;background:#0b7a3b;border-radius:6px;padding:1px 6px;font-weight:700}
+.pri{color:#fff;background:#5b4a8a;border-radius:6px;padding:1px 6px;font-weight:700}
+.tk.top{box-shadow:0 0 0 2px #5b4a8a inset}
 .seg{flex:none;display:inline-flex;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px}
 .seg .c{border:0;height:30px;padding:0 11px;background:transparent}.seg .c[aria-pressed=true]{background:var(--acc)}
 .tt{margin:4px 0 2px;font-size:16px;font-weight:800;line-height:1.3;word-break:keep-all}
@@ -158,10 +160,10 @@ function card(i){
   const faceP=BEAUTY.has(i.k)?(FACE[i.face]?`<span class="p ${FACE[i.face][0]}">${FACE[i.face][1]}</span>`:'<span class="p no">얼굴 노출 확인 필요</span>'):'';
   const wonP=i.won?`<span class="p">${money(i.won)}원 상당</span>`:(i.k==='맛집'?`<span class="p no">금액 미표기</span>`:'');
     const ph=i.img?`<img src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
-  return `<article class="tk" data-id="${esc(i.id)}">
+  return `<article class="tk${i.pri?' top':''}" data-id="${esc(i.id)}">
   <div class="ph"><svg aria-hidden="true"><use href="#${ICON[i.k]}"/></svg>${ph}${i.won?`<span class="w">${esc(money(i.won))}</span>`:''}</div>
   <div class="bd">
-   <div class="meta"><span class="site">${esc(i.s)}</span>${i.c?`<span class="cl">${i.c==='both'?'블로그+클립':'클립'}</span>`:''}<span>${esc(i.reg)}</span><span>${esc(i.k)}</span>${isNew?'<span class="new">NEW</span>':''}${i.pt?`<span>+${esc(i.pt.toLocaleString())}P</span>`:''}</div>
+   <div class="meta">${i.pri?'<span class="pri">바디 관리 우선</span>':''}<span class="site">${esc(i.s)}</span>${i.c?`<span class="cl">${i.c==='both'?'블로그+클립':'클립'}</span>`:''}<span>${esc(i.reg)}</span><span>${esc(i.k)}</span>${isNew?'<span class="new">NEW</span>':''}${i.pt?`<span>+${esc(i.pt.toLocaleString())}P</span>`:''}</div>
    <h2 class="tt">${esc(i.t)}</h2>
    <p class="of">${esc(i.o)}</p>
    <div class="pills">${dd}${comp}${wonP}${faceP}</div>
@@ -181,7 +183,7 @@ function render(){
   renderFilters();
   let L=ITEMS.filter(visible);
   const key={end:i=>(i.end||'9'),comp:i=>i.q?i.ap/i.q:99,won:i=>-(i.won||0),new:i=>-(tmin(i.first)+(RANK[i.id]||0)*0.9)}[st.sort];
-  L.sort((a,b)=>{const x=key(a),y=key(b);return x<y?-1:x>y?1:0});
+  L.sort((a,b)=>{const p=(b.pri||0)-(a.pri||0);if(p)return p;const x=key(a),y=key(b);return x<y?-1:x>y?1:0});
   document.getElementById('cnt').textContent=`${L.length}개`+(st.tab==='all'?` · 숨긴 것 ${hid.size}개`:'');
   const emp={all:'조건에 맞는 캠페인이 없어요. 필터를 조금 풀어 보세요.',fav:'♥ 누른 캠페인이 여기 모여요.',app:'신청하러 간 뒤 "네, 신청함"을 누르면 여기 쌓여요.',hid:'숨긴 캠페인이 없어요.'}[st.tab];
   document.getElementById('list').innerHTML=L.length?L.map(card).join(''):`<p class="empty">${emp}</p>`;
